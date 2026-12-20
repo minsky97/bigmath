@@ -7,7 +7,7 @@
  */
 importScripts("db.js", "grade.js");
 
-var VERSION = "bm-app-2026-12-20-2";            // 앱 파일을 고치면 이 값을 바꾼다 → 아이패드가 새 버전을 받는다
+var VERSION = "bm-app-2026-12-20-3";            // 앱 파일을 고치면 이 값을 바꾼다 → 아이패드가 새 버전을 받는다
 var SHELL = ["./", "index.html", "app.css", "app.js", "db.js", "grade.js", "zip.js",
              "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "player.js"];
 var SCOPE = self.registration.scope;              // 예: https://…/ipad/

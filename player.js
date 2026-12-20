@@ -474,6 +474,11 @@
     var card = el("section", "essay__card");
     card.appendChild(el("p", "essay__num", "서술형 " + (i + 1)));
     card.appendChild(el("h3", "essay__question", q.question));
+    if (navigator.maxTouchPoints > 0) {               // 아이패드 등 터치 기기: 키보드 받아쓰기 안내 (스타일은 player.css 없이도 보이게 직접 준다)
+      var tip = el("p", "essay__tip", "🎤 답 칸을 누른 뒤 키보드의 마이크 버튼을 누르면 말로 답할 수 있어요. 글자로 바뀐 답을 확인하고 고친 다음 전송하세요.");
+      tip.style.cssText = "margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#eef4ff;color:#2f5aa8;font-size:.9rem;line-height:1.45";
+      card.appendChild(tip);
+    }
     var input = el("textarea", "essay__input");
     input.rows = 5;
     input.maxLength = MAX_CHARS;
