@@ -52,6 +52,18 @@
   var swReady = ("serviceWorker" in navigator)
     ? navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; })
     : Promise.reject(new Error("no sw"));
+  // 새 버전을 받으면 알려 준다 (처음 설치 때는 알리지 않는다)
+  if ("serviceWorker" in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) { hadController = true; return; }
+      var bar = document.createElement("div");
+      bar.className = "flash flash--ok update-bar";
+      bar.innerHTML = '새 버전을 받았습니다. <button class="btn btn--sm">지금 적용</button>';
+      bar.querySelector("button").onclick = function () { location.reload(); };
+      document.body.insertBefore(bar, document.body.firstChild);
+    });
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* */ });
 
   /* ------------------------------------------------------------ 머리글 */

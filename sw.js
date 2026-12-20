@@ -7,9 +7,9 @@
  */
 importScripts("db.js", "grade.js");
 
-var VERSION = "bm-app-2026-12-19-5";            // 앱 파일을 고치면 이 값을 바꾼다 → 아이패드가 새 버전을 받는다
+var VERSION = "bm-app-2026-12-20-2";            // 앱 파일을 고치면 이 값을 바꾼다 → 아이패드가 새 버전을 받는다
 var SHELL = ["./", "index.html", "app.css", "app.js", "db.js", "grade.js", "zip.js",
-             "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+             "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "player.js"];
 var SCOPE = self.registration.scope;              // 예: https://…/ipad/
 
 self.addEventListener("install", function (e) {
@@ -57,7 +57,13 @@ function content(request, url) {
     if (!path && url.pathname.slice(-1) !== "/") return Promise.resolve(Response.redirect(url.href.split(/[?#]/)[0] + "/", 302));
     path += "index.html";
   }
-  if (path === "course-data.js") return courseData(course);           // 강의를 더 넣으면 목록이 저절로 늘도록 저장소에서 만든다
+  if (path === "course-data.js") return courseData(course);
+  // 강의 플레이어는 앱에 들어 있는 최신판을 쓴다: 앱만 업데이트하면 강좌 zip 을 다시 넣지 않아도 고친 플레이어가 적용된다
+  if (/^L\d{1,3}\/assets\/player\.js$/.test(path))
+    return caches.match(SCOPE + "player.js").then(function (hit) {
+      return hit ? withType(hit, path) : caches.open(BMDB.COURSE_CACHE).then(function (c) { return c.match(BMDB.fileKey(SCOPE, course, path)); })
+        .then(function (own) { return own ? withType(own, path) : notFound(); });
+    });           // 강의를 더 넣으면 목록이 저절로 늘도록 저장소에서 만든다
   var key = BMDB.fileKey(SCOPE, course, path);
   return caches.open(BMDB.COURSE_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
     if (!hit) {
